@@ -12,9 +12,11 @@ import { ContainerStatus } from './serverContainer';
 // `make debug_server` (LSP over TCP, under the rdbg debugger).
 export const DEV_PORT_ENV = 'RUBY_LANGUAGE_SERVER_DEV_PORT';
 
-// The server may still be starting, so keep trying for a while.
-export const CONNECT_RETRY_MS = 250;
-export const CONNECT_TIMEOUT_MS = 10 * 1000;
+// The server may still be starting, so keep trying for a while. "Debug server + client"
+// starts the client and `make debug_server` together, and make rebuilds the server image
+// before it starts the server (minutes, after a Gemfile change).
+export const CONNECT_RETRY_MS = 500;
+export const CONNECT_TIMEOUT_MS = 2 * 60 * 1000;
 
 // The port from the environment, or undefined if it's unset or not a port number.
 export function devPortFrom(env: NodeJS.ProcessEnv): number | undefined {
@@ -55,6 +57,7 @@ export class DevServerConnection implements vscode.Disposable {
   async start(): Promise<StreamInfo> {
     this.statusEmitter.fire('starting');
     const deadline = this.deps.now() + CONNECT_TIMEOUT_MS;
+    let waiting = false;
     for (;;) {
       try {
         const socket = await this.deps.connect(this.port);
@@ -66,6 +69,10 @@ export class DevServerConnection implements vscode.Disposable {
           const message = `No development server on port ${this.port}. Start it with "Debug server" (make debug_server) in ruby_language_server.`;
           this.output.appendLine(message);
           throw new Error(message, { cause: error });
+        }
+        if (!waiting) {
+          waiting = true;
+          this.output.appendLine(`Waiting up to ${CONNECT_TIMEOUT_MS / 1000}s for the development server on port ${this.port} (make debug_server)...`);
         }
         await this.deps.delay(CONNECT_RETRY_MS);
       }

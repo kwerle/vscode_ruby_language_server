@@ -80,7 +80,8 @@ export const window = {
   outputChannels: [] as FakeOutputChannel[],
   messages: [] as ShownMessage[],
   // The button "clicked" on each message shown, in order; undefined (dismissed) when empty.
-  answers: [] as (string | undefined)[],
+  // A promise keeps the message open until it settles.
+  answers: [] as (string | undefined | Promise<string | undefined>)[],
 
   createStatusBarItem(alignment?: StatusBarAlignment, priority?: number): FakeStatusBarItem {
     const item = new FakeStatusBarItem(alignment, priority);
@@ -123,6 +124,8 @@ export const commands = {
   },
 };
 
+const configurationChanges = new EventEmitter<{ affectsConfiguration(section: string): boolean }>();
+
 export const workspace = {
   workspaceFolders: undefined as { uri: { fsPath: string } }[] | undefined,
   textDocuments: [] as { languageId: string, uri: { scheme: string, fsPath: string } }[],
@@ -131,6 +134,16 @@ export const workspace = {
 
   getConfiguration(section: string) {
     return { ...(workspace.configuration[section] || {}) };
+  },
+
+  onDidChangeConfiguration: configurationChanges.event,
+
+  // Fire a configuration change for these settings (e.g. 'ruby-language-server.logLevel').
+  // Like VS Code, it affects each setting and the sections that contain it.
+  changeConfiguration(...settings: string[]) {
+    configurationChanges.fire({
+      affectsConfiguration: (section: string) => settings.some(setting => setting === section || setting.startsWith(`${section}.`)),
+    });
   },
 };
 
@@ -155,4 +168,5 @@ export function resetStub() {
   workspace.workspaceFolders = undefined;
   workspace.textDocuments = [];
   workspace.configuration = {};
+  configurationChanges.dispose();
 }
