@@ -57,6 +57,15 @@
     "dependencies": {
         "vscode-languageclient": "9.0.1"
     },
+    "overrides": {
+        "mocha": {
+            "glob": "^14.0.7",
+            "minimatch": "^11.0.10"
+        },
+        "@vscode/vsce": {
+            "minimatch": "^11.0.10"
+        }
+    },
     "repository": {
         "type": "git",
         "url": "https://github.com/kwerle/vscode_ruby_language_server.git"
