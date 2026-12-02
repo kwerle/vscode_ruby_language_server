@@ -17,7 +17,7 @@ You must have [docker](https://hub.docker.com/search/?type=edition&offering=comm
 
 ## Status
 
-I use this every day.  If Docker isn't running yet, the extension waits for it, and it brings the server back if Docker restarts.  The status bar shows the server's state; click it (or run **Ruby Language Server: Restart**) to restart the server.
+I use this every day.  If Docker isn't running yet, the extension waits for it, and it brings the server back if Docker restarts.  The status bar shows the server's state; click it (or run **Ruby Language Server: Restart**) to restart the server.  When you change one of its settings, it offers to restart the server so the change takes effect.
 
 ## Server versions
 

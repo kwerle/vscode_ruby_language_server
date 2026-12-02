@@ -1,5 +1,10 @@
 # Change Log
 
+#### Unreleased
+
+* Offer to restart the server when its settings change (#50)
+* Changing the server image setting pulls the new image
+
 #### 0.2.0 Sun Nov 15 22:37:57 PST 2026
 
 * Requires VS Code 1.82 or later

@@ -59,6 +59,27 @@ describe('DevServerConnection', () => {
     assert.match(output.text, /Connected to the development server on port 7658/);
   });
 
+  it('says once that it is waiting, while the server starts', async () => {
+    const { output, connection } = setup(10);
+    await connection.start();
+
+    assert.strictEqual(output.text.match(/Waiting up to 120s for the development server/g)?.length, 1);
+  });
+
+  it('connects at once without a waiting message when the server is up', async () => {
+    const { output, connection } = setup(0);
+    await connection.start();
+
+    assert.doesNotMatch(output.text, /Waiting/);
+  });
+
+  it('keeps trying for as long as an image rebuild can take', async () => {
+    const { state, connection } = setup(60 * 1000 / 500);
+    await connection.start();
+
+    assert.ok(state.clock >= 60 * 1000, 'still connects after a minute of retries');
+  });
+
   it('gives up after the time limit, saying how to start the server', async () => {
     const { state, output, connection } = setup(Infinity);
     await assert.rejects(connection.start(), /No development server on port 7658/);
