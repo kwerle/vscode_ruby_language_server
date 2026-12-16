@@ -68,7 +68,6 @@ function settings(root: string): ServerConfig {
   return {
     image: conf['dockerImage'] || 'kwerle/ruby_language_server',
     logLevel: conf['logLevel'],
-    additionalGems: conf['additionalGems'] || '',
     projectRoot: root,
   };
 }
@@ -170,7 +169,7 @@ export class ServerManager implements vscode.Disposable {
       return false;
     }
     const now = this.deps.readConfig(started.projectRoot);
-    return now.image !== started.image || now.logLevel !== started.logLevel || now.additionalGems !== started.additionalGems;
+    return now.image !== started.image || now.logLevel !== started.logLevel;
   }
 
   async stop(): Promise<void> {

@@ -85,7 +85,7 @@ function setup(options: { root?: string | undefined, dockerUp?: boolean, devPort
     daemonChecks: 0,
     devConnections: [] as number[],
     // The settings readConfig returns; tests change them to simulate the user.
-    config: { image: 'example/image', logLevel: 'error', additionalGems: '' },
+    config: { image: 'example/image', logLevel: 'error' },
   };
   const deps: Partial<ManagerDeps> = {
     projectRoot: () => ('root' in options ? options.root : '/projects/demo'),
@@ -125,7 +125,7 @@ function setup(options: { root?: string | undefined, dockerUp?: boolean, devPort
     devPort: options.devPort,
     createDevConnection: port => {
       state.devConnections.push(port);
-      return new FakeContainer({ image: '', logLevel: '', additionalGems: '', projectRoot: '' });
+      return new FakeContainer({ image: '', logLevel: '', projectRoot: '' });
     },
     createClient: (_serverOptions, clientOptions) => {
       const client = new FakeClient(clientOptions, state.nextClient);
@@ -359,7 +359,7 @@ describe('ServerManager.settingsChanged', () => {
     state.nextClient = { start: 'hang' };
     manager.start();
     await turn();
-    state.config.additionalGems = 'rubocop-rails';
+    state.config.logLevel = 'debug';
     assert.strictEqual(manager.settingsChanged(), true);
   });
 

@@ -4,10 +4,10 @@
 
 ## Functionality
 
-* Module/Class outlines
-* Basic function lookup/jumping
-* Basic variable lookup/jumping
-* Rubocop linting (when it works)
+* Outline and document symbols
+* Go to definition
+* Hover
+* Completion
 
 ## Requirements
 
