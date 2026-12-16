@@ -1,6 +1,6 @@
 # Change Log
 
-#### Unreleased
+#### 0.3.0 Tue Dec 15 23:59:22 PST 2026
 
 * Offer to restart the server when its settings change (#50)
 * Changing the server image setting pulls the new image
