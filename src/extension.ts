@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 import { ServerManager } from './serverManager';
+import { watchSettings } from './settingsWatcher';
 import { StatusBar } from './statusBar';
 
 const RESTART_COMMAND = 'ruby-language-server.restart';
@@ -23,6 +24,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     statusBar,
     serverManager,
     vscode.commands.registerCommand(RESTART_COMMAND, () => serverManager.start()),
+    watchSettings({
+      changed: () => serverManager.settingsChanged(),
+      restart: () => vscode.commands.executeCommand(RESTART_COMMAND),
+    }),
   );
   // Don't hold up activation while waiting for Docker.
   serverManager.start().catch(error => output.appendLine(`Failed to start: ${error}`));

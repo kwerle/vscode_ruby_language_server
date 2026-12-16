@@ -53,7 +53,7 @@ async function eventually(condition: () => boolean, timeoutMs = 15000) {
 function makeContainer(image = IMAGE) {
   const output = new FakeOutputChannel('integration');
   const container = new ServerContainer(
-    { image, logLevel: 'error', additionalGems: '', projectRoot: FIXTURE },
+    { image, logLevel: 'error', projectRoot: FIXTURE },
     output as unknown as OutputChannel,
   );
   const statuses: ContainerStatus[] = [];

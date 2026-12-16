@@ -1,5 +1,11 @@
 # Change Log
 
+#### 0.3.0 Tue Dec 15 23:59:22 PST 2026
+
+* Offer to restart the server when its settings change (#50)
+* Changing the server image setting pulls the new image
+* Remove the `additionalGems` setting, which the server ignores since it dropped RuboCop (#48)
+
 #### 0.2.0 Sun Nov 15 22:37:57 PST 2026
 
 * Requires VS Code 1.82 or later

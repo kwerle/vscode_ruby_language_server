@@ -23,7 +23,6 @@ export const LABEL_PID = 'ruby-language-server.pid';
 export interface ServerConfig {
   image: string;
   logLevel: string;
-  additionalGems: string;
   projectRoot: string;
 }
 
@@ -84,9 +83,9 @@ export function mountSpec(projectRoot: string): string {
 }
 
 export function dockerArgs(config: ServerConfig, name: string, rootHash: string, pid: number): string[] {
-  const { image, logLevel, additionalGems, projectRoot } = config;
+  const { image, logLevel, projectRoot } = config;
   // -i without -t: a TTY would rewrite line endings and corrupt the LSP stream.
-  const args = [
+  return [
     'run', '--rm', '-i',
     '--name', name,
     '--label', `${LABEL_ROOT}=${rootHash}`,
@@ -102,12 +101,8 @@ export function dockerArgs(config: ServerConfig, name: string, rootHash: string,
     '-e', `LOG_LEVEL=${logLevel}`,
     '--mount', mountSpec(projectRoot),
     '-w', '/project',
+    image,
   ];
-  if (additionalGems) {
-    args.push('-e', `ADDITIONAL_GEMS=${additionalGems}`);
-  }
-  args.push(image);
-  return args;
 }
 
 // From `docker ps` lines of "<id> <pid label>", the containers to remove before

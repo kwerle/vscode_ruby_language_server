@@ -4,10 +4,10 @@
 
 ## Functionality
 
-* Module/Class outlines
-* Basic function lookup/jumping
-* Basic variable lookup/jumping
-* Rubocop linting (when it works)
+* Outline and document symbols
+* Go to definition
+* Hover
+* Completion
 
 ## Requirements
 
@@ -17,7 +17,7 @@ You must have [docker](https://hub.docker.com/search/?type=edition&offering=comm
 
 ## Status
 
-I use this every day.  If Docker isn't running yet, the extension waits for it, and it brings the server back if Docker restarts.  The status bar shows the server's state; click it (or run **Ruby Language Server: Restart**) to restart the server.
+I use this every day.  If Docker isn't running yet, the extension waits for it, and it brings the server back if Docker restarts.  The status bar shows the server's state; click it (or run **Ruby Language Server: Restart**) to restart the server.  When you change one of its settings, it offers to restart the server so the change takes effect.
 
 ## Server versions
 
@@ -29,12 +29,20 @@ The **Ruby Language Server** output shows which server version is running. If yo
 
 This plugin started as a copy of https://github.com/mtsmfm/vscode-ruby-lsc .  Thanks to Fumiaki MATSUSHIMA for the work.  He deserves none of the blame.
 
+## Debugging the server
+
+To debug the server's Ruby code with breakpoints, run "Debug server" in a
+[ruby_language_server](https://github.com/kwerle/ruby_language_server) checkout (see its README),
+then "Launch Client (debug server)" here. That configuration sets
+`RUBY_LANGUAGE_SERVER_DEV_PORT=7658`, so the client connects to that server over TCP instead of
+starting a container. It's for development only and isn't a setting.
+
 ## Releasing
 
 Releases are published by the Release workflow ([release.yml](.github/workflows/release.yml)) when a version tag is pushed on `master`.
 
 1. On a release branch from `develop`, bump `version` in [package.json](package.json) and rename `#### Unreleased` in [CHANGELOG.md](CHANGELOG.md) to `#### <version> <date>`.
-2. Check they agree: `npm run release:check -- <version>`.
+2. Check they agree: `make run CMD="npm run release:check -- <version>"`.
 3. Merge into `master` by PR, then merge `master` back into `develop`.
 4. Tag the merge commit on `master` with the bare version (`0.2.0`, no `v`) and push the tag: `git tag 0.2.0 origin/master && git push origin 0.2.0`.
 

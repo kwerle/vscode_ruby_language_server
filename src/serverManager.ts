@@ -4,6 +4,7 @@ import {
   CloseAction, ErrorAction, ErrorHandler, LanguageClient, LanguageClientOptions, State, StreamInfo,
 } from 'vscode-languageclient/node';
 
+import { DevServerConnection, devPortFrom } from './devServer';
 import { daemonIsUp, DockerNotInstalledError, refreshImage, waitForDaemon, WaitForDaemonOptions } from './docker';
 import { ContainerStatus, ServerConfig, ServerContainer } from './serverContainer';
 import { checkServerVersion, ServerInfo } from './serverVersion';
@@ -37,6 +38,10 @@ export interface ManagerDeps {
   refreshImage: (image: string) => Promise<string | undefined>;
   projectRoot: () => string | undefined;
   readConfig: (root: string) => ServerConfig;
+  // Development only: connect to an already-running server on this port
+  // instead of starting a container (see devServer.ts).
+  devPort: number | undefined;
+  createDevConnection: (port: number, output: vscode.OutputChannel) => Container;
 }
 
 // ServerContainer.start() does all the waiting and retrying, so the client
@@ -63,7 +68,6 @@ function settings(root: string): ServerConfig {
   return {
     image: conf['dockerImage'] || 'kwerle/ruby_language_server',
     logLevel: conf['logLevel'],
-    additionalGems: conf['additionalGems'] || '',
     projectRoot: root,
   };
 }
@@ -77,6 +81,8 @@ const realDeps: ManagerDeps = {
   refreshImage: image => refreshImage(image),
   projectRoot: workspaceProjectRoot,
   readConfig: settings,
+  devPort: devPortFrom(process.env),
+  createDevConnection: (port, output) => new DevServerConnection(port, output),
 };
 
 // Owns the server's lifecycle: one LanguageClient and one ServerContainer at a
@@ -93,8 +99,11 @@ export class ServerManager implements vscode.Disposable {
   // Bumped by every start() and stop(), so an older start still waiting on
   // Docker can tell it's been superseded.
   private generation = 0;
-  private imageRefreshed = false;
-  private versionWarningShown = false;
+  // The settings the current server started with (see settingsChanged()).
+  private startedWith: ServerConfig | undefined;
+  // Images pulled, and images warned about as too old, this session.
+  private readonly refreshedImages = new Set<string>();
+  private readonly versionWarnings = new Set<string>();
   private readonly deps: ManagerDeps;
 
   constructor(private readonly output: vscode.OutputChannel, private readonly statusBar: StatusBar, deps: Partial<ManagerDeps> = {}) {
@@ -115,15 +124,23 @@ export class ServerManager implements vscode.Disposable {
       this.showError('Ruby Language Server needs an open folder or Ruby file.');
       return;
     }
-    const config = this.deps.readConfig(root);
-
     this.statusBar.show('Starting');
-    if (!await this.dockerIsReady(myGeneration) || myGeneration !== this.generation) {
-      return;
+    const devPort = this.deps.devPort;
+    let container: Container;
+    let config: ServerConfig;
+    if (devPort) {
+      config = this.deps.readConfig(root);
+      this.output.appendLine(`Using the development server on port ${devPort}, not Docker.`);
+      container = this.deps.createDevConnection(devPort, this.output);
+    } else {
+      if (!await this.dockerIsReady(myGeneration) || myGeneration !== this.generation) {
+        return;
+      }
+      // Read after waiting for Docker, so changes made meanwhile apply.
+      config = this.deps.readConfig(root);
+      this.refreshImageOnce(config.image);
+      container = this.deps.createContainer(config, this.output);
     }
-    this.refreshImageOnce(config.image);
-
-    const container = this.deps.createContainer(config, this.output);
     const client = this.deps.createClient(() => container.start(), {
       documentSelector: [{ scheme: 'file', language: 'ruby' }],
       outputChannel: this.output,
@@ -131,6 +148,7 @@ export class ServerManager implements vscode.Disposable {
     });
     this.container = container;
     this.client = client;
+    this.startedWith = config;
     this.statusBar.track(client, container);
     try {
       await client.start();
@@ -140,6 +158,18 @@ export class ServerManager implements vscode.Disposable {
     if (this.client === client) {
       this.reportServerVersion(client, config.image);
     }
+  }
+
+  // Whether the settings now differ from the ones the current server (running
+  // or starting) was started with.  False when there's no server: the next
+  // start reads the settings anyway.
+  settingsChanged(): boolean {
+    const started = this.startedWith;
+    if (!started) {
+      return false;
+    }
+    const now = this.deps.readConfig(started.projectRoot);
+    return now.image !== started.image || now.logLevel !== started.logLevel;
   }
 
   async stop(): Promise<void> {
@@ -156,6 +186,7 @@ export class ServerManager implements vscode.Disposable {
     const container = this.container;
     this.client = undefined;
     this.container = undefined;
+    this.startedWith = undefined;
     if (client && client.state === State.Running) {
       try {
         await client.stop(STOP_TIMEOUT_MS);
@@ -199,13 +230,14 @@ export class ServerManager implements vscode.Disposable {
     }
   }
 
-  // Pull the image in the background, once per session.  A failure is reported
-  // once and the server runs from the local copy.
+  // Pull the image in the background, once per image per session (so changing
+  // the dockerImage setting pulls the new one).  A failure is reported once and
+  // the server runs from the local copy.
   private refreshImageOnce(image: string) {
-    if (this.imageRefreshed) {
+    if (this.refreshedImages.has(image)) {
       return;
     }
-    this.imageRefreshed = true;
+    this.refreshedImages.add(image);
     this.deps.refreshImage(image).then(problem => {
       if (problem) {
         this.output.appendLine(`Couldn't update ${image}: ${problem}`);
@@ -214,13 +246,13 @@ export class ServerManager implements vscode.Disposable {
     });
   }
 
-  // Log the server's name and version, and warn (once per session) if it's known to be too old.
+  // Log the server's name and version, and warn (once per image per session) if it's known to be too old.
   private reportServerVersion(client: Client, image: string) {
     const result = client.initializeResult;
     const check = checkServerVersion(result && result.serverInfo, image);
     this.output.appendLine(check.log);
-    if (check.warning && !this.versionWarningShown) {
-      this.versionWarningShown = true;
+    if (check.warning && !this.versionWarnings.has(image)) {
+      this.versionWarnings.add(image);
       this.showWithOutput(vscode.window.showWarningMessage(check.warning, 'Show Output'));
     }
   }
