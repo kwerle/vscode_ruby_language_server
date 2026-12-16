@@ -15,7 +15,6 @@ import { FakeOutputChannel, resetStub } from '../support/vscode';
 const config: ServerConfig = {
   image: 'example/image',
   logLevel: 'error',
-  additionalGems: '',
   projectRoot: '/projects/demo',
 };
 const PID = 4242;
@@ -48,11 +47,6 @@ describe('dockerArgs', () => {
 
   it('never uses -v, whose colon-separated spec a path can change', () => {
     assert.ok(!args.includes('-v') && !args.includes('--volume'));
-  });
-
-  it('passes additional gems only when set', () => {
-    const withGems = dockerArgs({ ...config, additionalGems: 'a,b' }, 'n', 'h', PID);
-    assert.deepStrictEqual(withGems.slice(-3), ['-e', 'ADDITIONAL_GEMS=a,b', 'example/image']);
   });
 });
 

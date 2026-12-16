@@ -85,12 +85,6 @@
             "type": "object",
             "title": "Ruby Language Server",
             "properties": {
-                "ruby-language-server.additionalGems": {
-                    "type": "string",
-                    "scope": "user",
-                    "default": "",
-                    "description": "Comma separated list of additional gems to install - usually for rubocop.\nrubocop-rails,rubocop-performance..."
-                },
                 "ruby-language-server.logLevel": {
                     "type": "string",
                     "scope": "user",
