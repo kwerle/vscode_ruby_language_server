@@ -44,7 +44,7 @@
         "@types/mocha": "^10.0.10",
         "@types/node": "^18.19.130",
         "@types/vscode": "~1.82.0",
-        "@vscode/test-electron": "^3.1.0",
+        "@vscode/test-electron": "^4.0.0",
         "@vscode/vsce": "^4.1.1",
         "esbuild-wasm": "^0.28.2",
         "eslint": "^10.17.0",
