@@ -1,5 +1,9 @@
 # Change Log
 
+#### 0.3.1 Tue Dec 22 08:05:16 PST 2026
+
+* Update development dependencies (no changes to the extension itself)
+
 #### 0.3.0 Tue Dec 15 23:59:22 PST 2026
 
 * Offer to restart the server when its settings change (#50)
