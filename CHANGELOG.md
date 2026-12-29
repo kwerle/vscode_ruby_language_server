@@ -1,5 +1,9 @@
 # Change Log
 
+#### Unreleased
+
+* Improve the Marketplace listing: icon, category, keywords, description and a screenshot (#55)
+
 #### 0.3.1 Tue Dec 22 08:05:16 PST 2026
 
 * Update development dependencies (no changes to the extension itself)
