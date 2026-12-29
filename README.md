@@ -1,6 +1,8 @@
 # vscode_ruby_language_server
 
-[vscode_ruby_language_server](https://github.com/kwerle/vscode_ruby_language_server) is a plugin for Visual Studio Code to run the language server https://github.com/kwerle/ruby_language_server .
+Ruby outline, go to definition, hover and completion in Visual Studio Code, from [ruby_language_server](https://github.com/kwerle/ruby_language_server) running in Docker. You don't need Ruby or any gems installed: only Docker.
+
+![The Outline view listing a Ruby class's methods and constants, next to its code](images/screenshot.png)
 
 ## Functionality
 

@@ -17,6 +17,7 @@ const EXPECTED = [
   'changelog.md',
   'license.md',
   'dist/extension.js',
+  'images/icon.png',
 ];
 // Added by vsce itself, outside extension/.
 const VSCE_FILES = ['extension.vsixmanifest', '[Content_Types].xml'];

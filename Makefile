@@ -61,4 +61,11 @@ run: build
 npm_update: image
 	docker compose run --rm app npm update
 
-.PHONY: build clean compile image lint package run shell test test_e2e test_integration watch npm_update
+# Render the extension icon (images/icon.png, shipped) from its source
+# (images/icon.svg). Uses a throwaway container, so nothing is added to
+# package.json or node_modules. Commit the PNG.
+icon:
+	docker run --rm --mount type=bind,source="$(CURDIR)/images",target=/images alpine:3 \
+	  sh -c 'apk add --no-cache --quiet rsvg-convert && rsvg-convert -w 256 -h 256 /images/icon.svg -o /images/icon.png'
+
+.PHONY: build clean compile icon image lint package run shell test test_e2e test_integration watch npm_update

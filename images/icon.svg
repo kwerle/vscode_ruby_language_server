@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Extension icon source. Render images/icon.png from it with `make icon`. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="48" fill="#262838"/>
+
+  <!-- Code brackets either side of the gem. -->
+  <g fill="none" stroke="#d9dbe8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="46,104 22,132 46,160"/>
+    <polyline points="210,104 234,132 210,160"/>
+  </g>
+
+  <!-- A faceted gem: five crown facets over three pavilion facets. -->
+  <g stroke="#262838" stroke-width="2" stroke-linejoin="round">
+    <polygon points="64,112 96,74 106,112" fill="#ff6b70"/>
+    <polygon points="96,74 128,74 106,112" fill="#f23d45"/>
+    <polygon points="128,74 106,112 150,112" fill="#ff8a8e"/>
+    <polygon points="128,74 160,74 150,112" fill="#f23d45"/>
+    <polygon points="160,74 192,112 150,112" fill="#c81e28"/>
+    <polygon points="64,112 106,112 128,200" fill="#d42a33"/>
+    <polygon points="106,112 150,112 128,200" fill="#a8121b"/>
+    <polygon points="150,112 192,112 128,200" fill="#7f0c14"/>
+  </g>
+</svg>
